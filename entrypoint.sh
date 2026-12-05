@@ -66,6 +66,7 @@ else
 fi
 
 # ---- permissions + launch ----
+# txAdmin v8+ is configured through TXHOST_* env vars (the old +set convars are rejected)
 export TXHOST_DATA_PATH="$TX_DIR"
 export TXHOST_TXA_PORT="$TXADMIN_PORT"
 chmod +x "$SERVER_DIR/run.sh" 2>/dev/null || true
@@ -99,4 +100,4 @@ esac
 cd "$SERVER_DIR"
 log "Starting FiveM Enhanced + txAdmin (check logs for the PIN on first run)"
 # shellcheck disable=SC2086
-exec $RUNNER ./run.sh +set txDataPath "$TX_DIR" +set txAdminPort "$TXADMIN_PORT" "$@"
+exec $RUNNER ./run.sh "$@"
