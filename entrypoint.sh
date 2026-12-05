@@ -14,7 +14,7 @@ die() { echo "[fivem] ERROR: $*" >&2; exit 1; }
 
 detect_url() {
   curl -fsSL --max-time 20 "$DOCS_URL" 2>/dev/null \
-    | grep -oE 'https://downloads\.cfx-services\.net/prod/[A-Za-z0-9-]+/cfx-server_linux_x64\.tar\.xz' \
+    | grep -oE 'https://[A-Za-z0-9.-]+/prod/[A-Za-z0-9-]+/cfx-server_linux_x64\.tar\.xz' \
     | head -n1 || true
 }
 
@@ -79,6 +79,22 @@ if [ "$(id -u)" = "0" ]; then
 else
   RUNNER=""
 fi
+
+
+# ---- sanity check: can run.sh actually start? ----
+SHEBANG="$(head -n1 "$SERVER_DIR/run.sh" 2>/dev/null || true)"
+case "$SHEBANG" in
+  '#!'*)
+    INTERP="$(echo "${SHEBANG#??}" | awk '{print $1}')"
+    [ "$(basename "$INTERP")" = "env" ] && INTERP="$(echo "${SHEBANG#??}" | awk '{print $2}')"
+    if ! command -v "$INTERP" >/dev/null 2>&1 && [ ! -x "$INTERP" ]; then
+      log "run.sh needs '$INTERP' which is missing in this image. Files:"
+      ls -la "$SERVER_DIR" | head -30
+      die "Missing interpreter '$INTERP' (shebang: $SHEBANG)"
+    fi
+    ;;
+  *) log "run.sh has no shebang line (first line: $SHEBANG)";;
+esac
 
 cd "$SERVER_DIR"
 log "Starting FiveM Enhanced + txAdmin (check logs for the PIN on first run)"

@@ -4,7 +4,7 @@ LABEL org.opencontainers.image.title="fivem-enhanced-docker" \
       org.opencontainers.image.description="FiveM for GTAV Enhanced (Cfx Server) + txAdmin, self-updating, persistent"
 
 # The Cfx Server bundle ships its own musl + libs, but needs these on the host side
-RUN apk add --no-cache curl xz tar ca-certificates tzdata libgcc libstdc++ su-exec
+RUN apk add --no-cache curl xz tar ca-certificates tzdata libgcc libstdc++ su-exec bash
 
 RUN addgroup -g 1001 -S fivem && \
     adduser  -u 1001 -S -G fivem -H -s /sbin/nologin fivem
