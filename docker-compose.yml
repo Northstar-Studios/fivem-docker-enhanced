@@ -1,0 +1,19 @@
+services:
+  fivem:
+    build: .
+    image: fivem-enhanced:local
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    security_opt:
+      - seccomp=unconfined        # required: Enhanced server needs io_uring syscalls
+    environment:
+      - TZ=${TZ:-UTC}
+      - AUTO_UPDATE=${AUTO_UPDATE:-true}
+      - CFX_SERVER_URL=${CFX_SERVER_URL:-}
+    ports:
+      - "30120:30120/tcp"
+      - "30120:30120/udp"
+      - "40120:40120/tcp"
+    volumes:
+      - ${HOST_DATA_DIR:-/opt/fivem}:/data
